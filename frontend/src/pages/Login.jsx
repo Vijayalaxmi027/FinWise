@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../styles/auth.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = `${BASE_URL.replace(/\/+$/, '')}/api/auth`;
 
 function Login() {
   const navigate = useNavigate();
@@ -48,7 +49,7 @@ function Login() {
           headers: {
             'Content-Type': 'application/json'
           },
-          timeout: 10000
+          timeout: 15000
         }
       );
 
@@ -70,7 +71,6 @@ function Login() {
         user.email.toLowerCase()
       );
 
-      // Mark this browser tab as authenticated
       sessionStorage.setItem('finwise-tab-auth', 'true');
 
       navigate('/', { replace: true });
@@ -81,13 +81,15 @@ function Login() {
       if (err.response) {
         setError(
           err.response.data?.message ||
-          'Login failed. Please check your details.'
+          `Login failed (${err.response.status}).`
         );
       } else if (err.code === 'ECONNABORTED') {
-        setError('Request timed out. Please try again.');
+        setError('Request timed out. Please check your backend.');
+      } else if (err.message === 'Invalid response from server.') {
+        setError(err.message);
       } else {
         setError(
-          'Cannot connect to server. Please check your backend.'
+          'Cannot connect to server. Check that your backend is running on port 5000.'
         );
       }
     } finally {
@@ -97,7 +99,6 @@ function Login() {
 
   return (
     <div className="auth-page">
-
       <div className="auth-brand-panel">
         <h1>FinWise</h1>
 
@@ -125,7 +126,6 @@ function Login() {
 
       <div className="auth-form-panel">
         <div className="auth-form-container">
-
           <h2>Welcome Back!</h2>
 
           <p className="auth-description">
@@ -184,10 +184,8 @@ function Login() {
             Don't have an account?{' '}
             <Link to="/register">Create account</Link>
           </p>
-
         </div>
       </div>
-
     </div>
   );
 }

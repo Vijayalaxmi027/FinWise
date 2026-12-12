@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../styles/auth.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth`;
 
 function Register() {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ function Register() {
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
 
-    if (!name || !email || !form.password) {
+    if (!name || !email || !form.password || !form.confirmPassword) {
       setError('Please fill in all fields.');
       return;
     }
@@ -68,6 +68,9 @@ function Register() {
 
       if (response.data.token) {
         localStorage.setItem('finwise-token', response.data.token);
+      }
+
+      if (response.data.user) {
         localStorage.setItem(
           'finwise-auth-user',
           JSON.stringify(response.data.user)
@@ -86,10 +89,10 @@ function Register() {
           `Registration failed (${err.response.status}).`
         );
       } else if (err.code === 'ECONNABORTED') {
-        setError('Request timed out. Check your backend server.');
+        setError('Request timed out. Please check your backend.');
       } else {
         setError(
-          'Cannot connect to server. Please start your backend server.'
+          'Cannot connect to server. Please check your backend.'
         );
       }
     } finally {
